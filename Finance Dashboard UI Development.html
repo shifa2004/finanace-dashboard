@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>FinanceFlow | Ultimate Dashboard</title>
+    <!-- Tailwind CSS + Font Awesome + Google Fonts -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dayjs@1.11.10/dayjs.min.js"></script>
+    
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+        
+        /* Dark Mode Variables */
+        :root {
+            --bg-primary: #f9fafb;
+            --bg-secondary: #ffffff;
+            --text-primary: #111827;
+            --text-secondary: #6b7280;
+            --border-color: #e5e7eb;
+            --card-bg: #ffffff;
+            --input-bg: #ffffff;
+            --input-text: #111827;
+            --shadow: 0 20px 25px -12px rgba(0, 0, 0, 0.1);
+        }
+        
+        body.dark-mode {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --border-color: #334155;
+            --card-bg: #1e293b;
+            --input-bg: #0f172a;
+            --input-text: #f1f5f9;
+            --shadow: 0 20px 25px -12px rgba(0, 0, 0, 0.4);
+        }
+        
+        body {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+        
+        /* Card and Component Backgrounds */
+        .bg-card {
+            background: var(--card-bg);
+        }
+        
+        .bg-bg {
+            background: var(--bg-primary);
+        }
+        
+        .text-primary {
+            color: var(--text-primary);
+        }
+        
+        .text-secondary {
+            color: var(--text-secondary);
+        }
+        
+        .border-border {
+            border-color: var(--border-color);
+        }
+        
+        /* Input and Select Styling for Dark Mode */
+        input, select, textarea {
+            background-color: var(--input-bg) !important;
+            color: var(--input-text) !important;
+            border-color: var(--border-color) !important;
+        }
+        
+        input::placeholder, textarea::placeholder {
+            color: var(--text-secondary) !important;
+            opacity: 0.7;
+        }
+        
+        select option {
+            background-color: var(--input-bg) !important;
+            color: var(--input-text) !important;
+        }
+        
+        /* Focus states for inputs */
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            ring: 2px solid #667eea;
+            border-color: #667eea;
+        }
+        
+        /* Dark mode select dropdown arrow */
+        body.dark-mode select {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%23cbd5e1' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
+            background-position: right 0.5rem center;
+            background-repeat: no-repeat;
+            background-size: 1.5em 1.5em;
+            padding-right: 2.5rem;
+            appearance: none;
+        }
+        
+        /* Multi-select styling */
+        select[multiple] {
+            background-image: none !important;
+        }
+        
+        select[multiple] option {
+            padding: 8px;
+            margin: 2px 0;
+            border-radius: 6px;
+        }
+        
+        select[multiple] option:checked {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .animate-fadeInUp {
+            animation: fadeInUp 0.6s ease-out;
+        }
+        
+        .animate-slideInLeft {
+            animation: slideInLeft 0.5s ease-out;
+        }
+        
+        .animate-slideInRight {
+            animation: slideInRight 0.5s ease-out;
+        }
+        
+        .animate-scaleIn {
+            animation: scaleIn 0.4s ease-out;
+        }
+        
+        .card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: var(--shadow);
+        }
+        
+        .float-animation {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        .btn-pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        /* Glass Effect */
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        body.dark-mode .glass-effect {
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+        }
+        
+        /* Gradient Classes */
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        /* Table Row Animation */
+        .table-row {
+            transition: all 0.2s ease;
+        }
+        
+        .table-row:hover {
+            background: linear-gradient(90deg, rgba(102,126,234,0.1) 0%, rgba(118,75,162,0.1) 100%);
+            transform: translateX(5px);
+        }
+        
+        /* Modal Animation */
+        .modal {
+            animation: scaleIn 0.3s ease-out;
+        }
+        
+        /* Group Toggle */
+        .group-toggle {
+            transition: all 0.3s ease;
+        }
+        
+        .group-toggle.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        /* Filter Chip */
+        .filter-chip {
+            transition: all 0.2s ease;
+        }
+        
+        .filter-chip:hover {
+            transform: translateY(-2px);
+        }
+        
+        /* Badge styling for dark mode */
+        .badge {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+        }
+        
+        body.dark-mode .badge {
+            background: #0f172a;
+            color: #e2e8f0;
+        }
+        
+        /* Table header dark mode */
+        body.dark-mode thead.bg-gray-50 {
+            background-color: #0f172a !important;
+        }
+        
+        /* Button styles for dark mode */
+        body.dark-mode .bg-gray-100 {
+            background-color: #1e293b !important;
+        }
+        
+        body.dark-mode .text-gray-700 {
+            color: #cbd5e1 !important;
+        }
+        
+        body.dark-mode .hover\:text-indigo-600:hover {
+            color: #818cf8 !important;
+        }
+    </style>
+</head>
+<body class="theme-transition">
+    <div class="max-w-7xl mx-auto px-4 py-6 md:py-8">
+        <!-- Header -->
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4 animate-fadeInUp">
+            <div class="relative">
+                <div class="absolute -top-4 -left-4 w-20 h-20 bg-purple-200 rounded-full blur-2xl opacity-50"></div>
+                <div class="relative">
+                    <h1 class="text-3xl md:text-4xl font-extrabold flex items-center gap-3">
+                        <div class="gradient-bg p-2 rounded-2xl shadow-lg float-animation">
+                            <i class="fas fa-chart-line text-white text-xl"></i>
+                        </div>
+                        <span class="gradient-text">FinanceFlow</span>
+                    </h1>
+                    <p class="text-secondary text-sm mt-1 ml-1">Smart financial insights & analytics</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-3">
+                <!-- Dark Mode Toggle -->
+                <button onclick="toggleDarkMode()" class="glass-effect rounded-full p-3 shadow-lg transition-all duration-300 hover:scale-110">
+                    <i id="darkModeIcon" class="fas fa-moon text-yellow-400 text-lg"></i>
+                </button>
+                
+                <!-- Role Toggle -->
+                <div class="glass-effect rounded-full shadow-lg border border-border p-1.5">
+                    <div class="flex items-center gap-2 px-3">
+                        <i class="fas fa-user-circle text-secondary text-lg"></i>
+                        <span class="text-sm font-semibold text-secondary">Role:</span>
+                    </div>
+                    <div class="relative inline-flex bg-gray-100 dark:bg-gray-800 rounded-full p-0.5">
+                        <button onclick="setRole('viewer')" class="px-5 py-1.5 text-xs font-semibold rounded-full transition-all duration-300 role-btn" id="viewerBtn">
+                            <i class="fas fa-eye mr-1"></i> Viewer
+                        </button>
+                        <button onclick="setRole('admin')" class="px-5 py-1.5 text-xs font-semibold rounded-full transition-all duration-300 role-btn" id="adminBtn">
+                            <i class="fas fa-user-shield mr-1"></i> Admin
+                        </button>
+                    </div>
+                    <button onclick="openAddModal()" class="gradient-bg text-white text-sm px-4 py-1.5 rounded-full flex items-center gap-2 hover:shadow-lg transition-all duration-300 transform hover:scale-105 hidden" id="addTransactionBtn">
+                        <i class="fas fa-plus-circle"></i> Add
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Summary Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-8">
+            <div class="bg-card rounded-2xl shadow-lg p-6 card-hover border border-border animate-slideInLeft" style="animation-delay: 0.1s">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-secondary text-sm font-semibold uppercase tracking-wide">Total Balance</p>
+                        <p class="text-3xl font-bold text-primary mt-2" id="totalBalance">$0.00</p>
+                    </div>
+                    <div class="gradient-bg p-3 rounded-full shadow-md float-animation">
+                        <i class="fas fa-wallet text-white text-xl"></i>
+                    </div>
+                </div>
+                <div class="mt-3 flex items-center gap-2 text-xs text-green-600 dark:text-green-400">
+                    <i class="fas fa-arrow-up"></i>
+                    <span>+12.5% from last month</span>
+                </div>
+            </div>
+            
+            <div class="bg-card rounded-2xl shadow-lg p-6 card-hover border border-border animate-scaleIn" style="animation-delay: 0.2s">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-secondary text-sm font-semibold uppercase tracking-wide">Total Income</p>
+                        <p class="text-3xl font-bold text-primary mt-2" id="totalIncome">$0.00</p>
+                    </div>
+                    <div class="bg-emerald-500 p-3 rounded-full shadow-md float-animation">
+                        <i class="fas fa-arrow-up text-white text-xl"></i>
+                    </div>
+                </div>
+                <div class="mt-3 flex items-center gap-2 text-xs text-emerald-600 dark:text-emerald-400">
+                    <i class="fas fa-trend-up"></i>
+                    <span>Growing steadily</span>
+                </div>
+            </div>
+            
+            <div class="bg-card rounded-2xl shadow-lg p-6 card-hover border border-border animate-slideInRight" style="animation-delay: 0.3s">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-secondary text-sm font-semibold uppercase tracking-wide">Total Expenses</p>
+                        <p class="text-3xl font-bold text-primary mt-2" id="totalExpenses">$0.00</p>
+                    </div>
+                    <div class="bg-rose-500 p-3 rounded-full shadow-md float-animation">
+                        <i class="fas fa-arrow-down text-white text-xl"></i>
+                    </div>
+                </div>
+                <div class="mt-3 flex items-center gap-2 text-xs text-rose-600 dark:text-rose-400">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Within budget limit</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Visualizations Row -->
+        <div class="grid lg:grid-cols-2 gap-6 mb-8">
+            <div class="bg-card rounded-2xl shadow-xl p-6 card-hover border border-border animate-fadeInUp" style="animation-delay: 0.4s">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="font-bold text-primary flex items-center gap-2">
+                        <div class="gradient-bg p-1.5 rounded-lg">
+                            <i class="fas fa-chart-line text-white text-sm"></i>
+                        </div>
+                        Balance Trend (Last 7 Days)
+                    </h3>
+                    <div class="flex gap-1">
+                        <div class="w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></div>
+                        <div class="w-2 h-2 rounded-full bg-purple-500"></div>
+                        <div class="w-2 h-2 rounded-full bg-pink-500"></div>
+                    </div>
+                </div>
+                <canvas id="trendChart" width="400" height="200" style="max-height: 240px; width: 100%;"></canvas>
+            </div>
+            
+            <div class="bg-card rounded-2xl shadow-xl p-6 card-hover border border-border animate-fadeInUp" style="animation-delay: 0.5s">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="font-bold text-primary flex items-center gap-2">
+                        <div class="gradient-bg p-1.5 rounded-lg">
+                            <i class="fas fa-chart-pie text-white text-sm"></i>
+                        </div>
+                        Spending by Category
+                    </h3>
+                    <span class="text-xs text-secondary"><i class="far fa-clock"></i> This month</span>
+                </div>
+                <canvas id="pieChart" width="400" height="200" style="max-height: 240px; width: 100%;"></canvas>
+            </div>
+        </div>
+        
+        <!-- Advanced Filters & Grouping Section -->
+        <div class="bg-card rounded-2xl shadow-xl p-6 mb-8 border border-border animate-fadeInUp" style="animation-delay: 0.6s">
+            <h3 class="font-bold text-primary mb-4 flex items-center gap-2">
+                <i class="fas fa-filter gradient-text"></i>
+                Advanced Filters & Grouping
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <!-- Date Range Filter -->
+                <div>
+                    <label class="block text-xs font-semibold text-secondary mb-2">Date Range</label>
+                    <select id="dateRangeFilter" class="w-full p-2 rounded-lg border border-border focus:ring-2 focus:ring-purple-400 transition-all" onchange="applyAdvancedFilters()">
+                        <option value="all">All Time</option>
+                        <option value="7d">Last 7 Days</option>
+                        <option value="30d">Last 30 Days</option>
+                        <option value="90d">Last 90 Days</option>
+                    </select>
+                </div>
+                
+                <!-- Amount Range Filter -->
+                <div>
+                    <label class="block text-xs font-semibold text-secondary mb-2">Amount Range</label>
+                    <select id="amountRangeFilter" class="w-full p-2 rounded-lg border border-border focus:ring-2 focus:ring-purple-400 transition-all" onchange="applyAdvancedFilters()">
+                        <option value="all">All Amounts</option>
+                        <option value="0-50">$0 - $50</option>
+                        <option value="50-100">$50 - $100</option>
+                        <option value="100-500">$100 - $500</option>
+                        <option value="500+">$500+</option>
+                    </select>
+                </div>
+                
+                <!-- Category Multi-Select -->
+                <div>
+                    <label class="block text-xs font-semibold text-secondary mb-2">Category (Ctrl+Click for multiple)</label>
+                    <select id="categoryFilter" multiple class="w-full p-2 rounded-lg border border-border focus:ring-2 focus:ring-purple-400 transition-all" size="3" onchange="applyAdvancedFilters()">
+                        <option value="Food">🍔 Food</option>
+                        <option value="Shopping">🛍️ Shopping</option>
+                        <option value="Transport">🚗 Transport</option>
+                        <option value="Entertainment">🎬 Entertainment</option>
+                        <option value="Bills">📄 Bills</option>
+                        <option value="Healthcare">🏥 Healthcare</option>
+                        <option value="Salary">💰 Salary</option>
+                        <option value="Freelance">💼 Freelance</option>
+                    </select>
+                </div>
+                
+                <!-- Group By -->
+                <div>
+                    <label class="block text-xs font-semibold text-secondary mb-2">Group By</label>
+                    <div class="flex gap-2">
+                        <button onclick="setGroupBy('none')" class="group-toggle flex-1 p-2 rounded-lg text-sm font-semibold transition-all" id="groupNone">None</button>
+                        <button onclick="setGroupBy('category')" class="group-toggle flex-1 p-2 rounded-lg text-sm font-semibold transition-all" id="groupCategory">Category</button>
+                        <button onclick="setGroupBy('date')" class="group-toggle flex-1 p-2 rounded-lg text-sm font-semibold transition-all" id="groupDate">Date</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Active Filters Display -->
+            <div id="activeFilters" class="mt-4 flex flex-wrap gap-2"></div>
+        </div>
+        
+        <!-- Insights Section -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8" id="insightsContainer">
+            <!-- Dynamic insights -->
+        </div>
+        
+        <!-- Transactions Section -->
+        <div class="bg-card rounded-2xl shadow-xl overflow-hidden mb-6 border border-border animate-fadeInUp" style="animation-delay: 0.7s">
+            <div class="p-6 border-b border-border">
+                <div class="flex flex-col md:flex-row justify-between gap-4">
+                    <div class="flex gap-3 flex-wrap">
+                        <button onclick="setFilter('all')" class="filter-btn px-5 py-2 rounded-xl text-sm font-semibold transition-all duration-300 shadow-sm" data-filter="all">
+                            <i class="fas fa-list mr-2"></i>All
+                        </button>
+                        <button onclick="setFilter('income')" class="filter-btn px-5 py-2 rounded-xl text-sm font-semibold transition-all duration-300 shadow-sm" data-filter="income">
+                            <i class="fas fa-arrow-up text-emerald-500 mr-2"></i>Income
+                        </button>
+                        <button onclick="setFilter('expense')" class="filter-btn px-5 py-2 rounded-xl text-sm font-semibold transition-all duration-300 shadow-sm" data-filter="expense">
+                            <i class="fas fa-arrow-down text-rose-500 mr-2"></i>Expense
+                        </button>
+                    </div>
+                    <div class="relative">
+                        <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-secondary"></i>
+                        <input type="text" id="searchInput" placeholder="Search transactions..." class="pl-11 pr-4 py-2.5 border border-border rounded-xl w-full md:w-80 text-sm focus:ring-2 focus:ring-purple-400 focus:border-transparent outline-none transition-all bg-bg text-primary">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="overflow-x-auto" id="transactionsContainer">
+                <!-- Dynamic grouped transactions will be rendered here -->
+            </div>
+            
+            <div class="p-5 border-t border-border flex justify-between items-center">
+                <div class="text-xs text-secondary">
+                    <i class="fas fa-chart-simple mr-1"></i>
+                    <span id="transactionCount">Showing 0 transactions</span>
+                </div>
+                <div class="text-xs text-secondary">
+                    <i class="fas fa-info-circle mr-1"></i>
+                    <span id="roleMessage">Viewer: read-only mode</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal -->
+    <div id="addModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 p-4 backdrop-blur-sm" onclick="closeAddModal()">
+        <div class="bg-card rounded-2xl max-w-md w-full p-8 shadow-2xl modal border border-border" onclick="event.stopPropagation()">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold gradient-text">
+                    <i class="fas fa-plus-circle mr-2"></i>Add Transaction
+                </h3>
+                <button onclick="closeAddModal()" class="text-secondary hover:text-primary transition-colors">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <form id="addTransactionForm" onsubmit="addTransaction(event)">
+                <div class="mb-4">
+                    <label class="block text-sm font-semibold text-secondary mb-2">Description</label>
+                    <input required class="w-full border border-border rounded-xl p-3 focus:ring-2 focus:ring-purple-400 focus:border-transparent outline-none transition-all" id="txnDesc" placeholder="e.g., Grocery Shopping">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-semibold text-secondary mb-2">Amount ($)</label>
+                    <input type="number" step="0.01" required class="w-full border border-border rounded-xl p-3 focus:ring-2 focus:ring-purple-400 focus:border-transparent outline-none transition-all" id="txnAmount" placeholder="0.00">
+                </div>
+                <div class="grid grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-secondary mb-2">Category</label>
+                        <select class="w-full border border-border rounded-xl p-3 focus:ring-2 focus:ring-purple-400 outline-none transition-all" id="txnCategory">
+                            <option>Food</option><option>Shopping</option><option>Transport</option>
+                            <option>Entertainment</option><option>Bills</option><option>Healthcare</option>
+                            <option>Salary</option><option>Freelance</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-secondary mb-2">Type</label>
+                        <select class="w-full border border-border rounded-xl p-3 focus:ring-2 focus:ring-purple-400 outline-none transition-all" id="txnType">
+                            <option value="expense">Expense</option>
+                            <option value="income">Income</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="mb-6">
+                    <label class="block text-sm font-semibold text-secondary mb-2">Date</label>
+                    <input type="date" class="w-full border border-border rounded-xl p-3 focus:ring-2 focus:ring-purple-400 outline-none transition-all" id="txnDate">
+                </div>
+                <button type="submit" class="w-full gradient-bg text-white py-3 rounded-xl font-semibold hover:shadow-lg transition-all duration-300 transform hover:scale-105">
+                    <i class="fas fa-check-circle mr-2"></i>Add Transaction
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Application State
+        let transactions = [];
+        let currentRole = 'viewer';
+        let currentFilter = 'all';
+        let currentSearch = '';
+        let currentSort = { key: 'date', direction: 'desc' };
+        let currentGroupBy = 'none';
+        let advancedFilters = {
+            dateRange: 'all',
+            amountRange: 'all',
+            categories: []
+        };
+        
+        let trendChart = null;
+        let pieChart = null;
+        
+        // Dark Mode Toggle
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+            const icon = document.getElementById('darkModeIcon');
+            if (document.body.classList.contains('dark-mode')) {
+                icon.className = 'fas fa-sun text-yellow-400 text-lg';
+                localStorage.setItem('darkMode', 'enabled');
+            } else {
+                icon.className = 'fas fa-moon text-yellow-400 text-lg';
+                localStorage.setItem('darkMode', 'disabled');
+            }
+            updateCharts(); // Refresh charts with new theme
+        }
+        
+        // Load dark mode preference
+        if (localStorage.getItem('darkMode') === 'enabled') {
+            document.body.classList.add('dark-mode');
+            document.getElementById('darkModeIcon').className = 'fas fa-sun text-yellow-400 text-lg';
+        }
+        
+        // Generate mock transactions
+        function generateMockTransactions() {
+            const categories = ['Food', 'Shopping', 'Transport', 'Entertainment', 'Bills', 'Healthcare', 'Salary', 'Freelance'];
+            const descMap = {
+                Food: ['Grocery', 'Restaurant', 'Coffee Shop', 'Fast Food'],
+                Shopping: ['Amazon', 'Clothing', 'Electronics', 'Home Decor'],
+                Transport: ['Uber', 'Fuel', 'Metro', 'Parking'],
+                Entertainment: ['Netflix', 'Cinema', 'Concert', 'Gaming'],
+                Bills: ['Electricity', 'Internet', 'Water', 'Rent'],
+                Healthcare: ['Pharmacy', 'Doctor Visit', 'Therapy'],
+                Salary: ['Monthly Salary', 'Bonus'],
+                Freelance: ['Client Payment', 'Project Milestone']
+            };
+            const txns = [];
+            const startDate = dayjs().subtract(90, 'day');
+            for (let i = 0; i < 60; i++) {
+                const category = categories[Math.floor(Math.random() * categories.length)];
+                const type = (category === 'Salary' || category === 'Freelance') ? 'income' : (Math.random() > 0.75 ? 'income' : 'expense');
+                let amount;
+                if (type === 'income') {
+                    amount = Math.floor(Math.random() * 2000) + 500;
+                } else {
+                    amount = Math.floor(Math.random() * 300) + 20;
+                }
+                const date = startDate.add(i % 85, 'day').format('YYYY-MM-DD');
+                const descList = descMap[category] || [category];
+                const description = `${descList[Math.floor(Math.random() * descList.length)]}`;
+                txns.push({
+                    id: i,
+                    date,
+                    amount: type === 'expense' ? -amount : amount,
+                    category,
+                    type,
+                    description,
+                });
+            }
+            txns.push({ id: 100, date: dayjs().subtract(2, 'day').format('YYYY-MM-DD'), amount: 3200, category: 'Salary', type: 'income', description: 'Salary April' });
+            txns.push({ id: 101, date: dayjs().subtract(5, 'day').format('YYYY-MM-DD'), amount: -450, category: 'Shopping', type: 'expense', description: 'New Shoes' });
+            return txns.sort((a,b) => dayjs(b.date).unix() - dayjs(a.date).unix());
+        }
+        
+        // Advanced Filtering
+        function applyAdvancedFilters() {
+            advancedFilters.dateRange = document.getElementById('dateRangeFilter').value;
+            advancedFilters.amountRange = document.getElementById('amountRangeFilter').value;
+            advancedFilters.categories = Array.from(document.getElementById('categoryFilter').selectedOptions).map(opt => opt.value);
+            
+            // Update active filters display
+            const activeFiltersDiv = document.getElementById('activeFilters');
+            activeFiltersDiv.innerHTML = '';
+            if (advancedFilters.dateRange !== 'all') {
+                addFilterChip(`Date: ${advancedFilters.dateRange === '7d' ? 'Last 7 Days' : advancedFilters.dateRange === '30d' ? 'Last 30 Days' : 'Last 90 Days'}`, 'dateRange');
+            }
+            if (advancedFilters.amountRange !== 'all') {
+                addFilterChip(`Amount: ${advancedFilters.amountRange}`, 'amountRange');
+            }
+            if (advancedFilters.categories.length > 0) {
+                addFilterChip(`Categories: ${advancedFilters.categories.length} selected`, 'categories');
+            }
+            
+            renderGroupedTransactions();
+            updateInsights();
+            updateCharts();
+        }
+        
+        function addFilterChip(text, type) {
+            const chip = document.createElement('div');
+            chip.className = 'filter-chip inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-gradient-to-r from-indigo-100 to-purple-100 dark:from-indigo-900 dark:to-purple-900 text-indigo-700 dark:text-indigo-300';
+            chip.innerHTML = `${text} <button onclick="removeFilter('${type}')" class="hover:text-red-500">&times;</button>`;
+            document.getElementById('activeFilters').appendChild(chip);
+        }
+        
+        function removeFilter(type) {
+            if (type === 'dateRange') {
+                document.getElementById('dateRangeFilter').value = 'all';
+                advancedFilters.dateRange = 'all';
+            } else if (type === 'amountRange') {
+                document.getElementById('amountRangeFilter').value = 'all';
+                advancedFilters.amountRange = 'all';
+            } else if (type === 'categories') {
+                document.getElementById('categoryFilter').selectedIndex = -1;
+                advancedFilters.categories = [];
+            }
+            applyAdvancedFilters();
+        }
+        
+        // Group By functionality
+        function setGroupBy(group) {
+            currentGroupBy = group;
+            document.querySelectorAll('.group-toggle').forEach(btn => {
+                btn.classList.remove('gradient-bg', 'text-white');
+                btn.classList.add('bg-gray-100', 'dark:bg-gray-800', 'text-secondary');
+            });
+            const btn = document.getElementById(`group${group.charAt(0).toUpperCase() + group.slice(1)}`);
+            if (btn) {
+                btn.classList.remove('bg-gray-100', 'dark:bg-gray-800', 'text-secondary');
+                btn.classList.add('gradient-bg', 'text-white');
+            }
+            renderGroupedTransactions();
+        }
+        
+        // Apply all filters to transactions
+        function applyAllFilters(transactionsList) {
+            let filtered = [...transactionsList];
+            
+            // Date range filter
+            if (advancedFilters.dateRange !== 'all') {
+                const days = parseInt(advancedFilters.dateRange);
+                const cutoffDate = dayjs().subtract(days, 'day');
+                filtered = filtered.filter(t => dayjs(t.date).isAfter(cutoffDate));
+            }
+            
+            // Amount range filter
+            if (advancedFilters.amountRange !== 'all') {
+                const [min, max] = advancedFilters.amountRange.split('-');
+                if (max) {
+                    filtered = filtered.filter(t => Math.abs(t.amount) >= parseInt(min) && Math.abs(t.amount) <= parseInt(max));
+                } else {
+                    filtered = filtered.filter(t => Math.abs(t.amount) >= parseInt(min));
+                }
+            }
+            
+            // Category filter
+            if (advancedFilters.categories.length > 0) {
+                filtered = filtered.filter(t => advancedFilters.categories.includes(t.category));
+            }
+            
+            // Type filter
+            if (currentFilter !== 'all') {
+                filtered = filtered.filter(t => currentFilter === 'income' ? t.amount > 0 : t.amount < 0);
+            }
+            
+            // Search filter
+            if (currentSearch.trim() !== '') {
+                const q = currentSearch.toLowerCase();
+                filtered = filtered.filter(t => t.description.toLowerCase().includes(q) || t.category.toLowerCase().includes(q));
+            }
+            
+            return filtered;
+        }
+        
+        // Render grouped transactions
+        function renderGroupedTransactions() {
+            let filtered = applyAllFilters(transactions);
+            
+            // Sort
+            filtered.sort((a,b) => {
+                let aVal = a[currentSort.key];
+                let bVal = b[currentSort.key];
+                if (currentSort.key === 'amount') {
+                    aVal = Math.abs(a.amount);
+                    bVal = Math.abs(b.amount);
+                }
+                if (currentSort.key === 'date') {
+                    aVal = dayjs(a.date).unix();
+                    bVal = dayjs(b.date).unix();
+                }
+                if (aVal < bVal) return currentSort.direction === 'asc' ? -1 : 1;
+                if (aVal > bVal) return currentSort.direction === 'asc' ? 1 : -1;
+                return 0;
+            });
+            
+            const container = document.getElementById('transactionsContainer');
+            
+            if (currentGroupBy === 'none') {
+                container.innerHTML = renderTable(filtered);
+            } else if (currentGroupBy === 'category') {
+                const grouped = filtered.reduce((acc, txn) => {
+                    if (!acc[txn.category]) acc[txn.category] = [];
+                    acc[txn.category].push(txn);
+                    return acc;
+                }, {});
+                let html = '<div class="space-y-4">';
+                for (const [category, txns] of Object.entries(grouped)) {
+                    const total = txns.reduce((sum, t) => sum + Math.abs(t.amount), 0);
+                    html += `<div class="border border-border rounded-xl overflow-hidden">
+                        <div class="gradient-bg px-6 py-3 text-white font-semibold flex justify-between">
+                            <span><i class="fas fa-folder-open mr-2"></i>${category}</span>
+                            <span>Total: $${total.toFixed(2)}</span>
+                        </div>
+                        ${renderTable(txns, true)}
+                    </div>`;
+                }
+                html += '</div>';
+                container.innerHTML = html;
+            } else if (currentGroupBy === 'date') {
+                const grouped = filtered.reduce((acc, txn) => {
+                    const weekKey = dayjs(txn.date).format('YYYY-MM-DD');
+                    if (!acc[weekKey]) acc[weekKey] = [];
+                    acc[weekKey].push(txn);
+                    return acc;
+                }, {});
+                let html = '<div class="space-y-4">';
+                for (const [date, txns] of Object.entries(grouped)) {
+                    const total = txns.reduce((sum, t) => sum + Math.abs(t.amount), 0);
+                    html += `<div class="border border-border rounded-xl overflow-hidden">
+                        <div class="gradient-bg px-6 py-3 text-white font-semibold flex justify-between">
+                            <span><i class="fas fa-calendar mr-2"></i>${dayjs(date).format('MMMM DD, YYYY')}</span>
+                            <span>Total: $${total.toFixed(2)}</span>
+                        </div>
+                        ${renderTable(txns, true)}
+                    </div>`;
+                }
+                html += '</div>';
+                container.innerHTML = html;
+            }
+            
+            document.getElementById('transactionCount').innerHTML = `Showing ${filtered.length} of ${transactions.length} transactions`;
+        }
+        
+        function renderTable(txns, noHeader = false) {
+            const adminCols = currentRole === 'admin' ? '<th class="px-6 py-4 text-center text-xs font-semibold text-secondary uppercase tracking-wider">Action</th>' : '';
+            let html = noHeader ? '<div class="overflow-x-auto"><table class="min-w-full"><tbody>' : 
+                `<div class="overflow-x-auto">
+                <table class="min-w-full">
+                    <thead class="bg-gray-50 dark:bg-gray-800 border-b border-border">
+                        <tr>
+                            <th class="px-6 py-4 text-left text-xs font-semibold text-secondary uppercase tracking-wider cursor-pointer hover:text-indigo-600 transition-colors" onclick="sortBy('date')">Date <i class="fas fa-sort ml-1"></i></th>
+                            <th class="px-6 py-4 text-left text-xs font-semibold text-secondary uppercase tracking-wider cursor-pointer hover:text-indigo-600 transition-colors" onclick="sortBy('description')">Description <i class="fas fa-sort ml-1"></i></th>
+                            <th class="px-6 py-4 text-left text-xs font-semibold text-secondary uppercase tracking-wider cursor-pointer hover:text-indigo-600 transition-colors" onclick="sortBy('category')">Category <i class="fas fa-sort ml-1"></i></th>
+                            <th class="px-6 py-4 text-right text-xs font-semibold text-secondary uppercase tracking-wider cursor-pointer hover:text-indigo-600 transition-colors" onclick="sortBy('amount')">Amount <i class="fas fa-sort ml-1"></i></th>
+                            ${adminCols}
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            if (txns.length === 0) {
+                html += `<tr><td colspan="${currentRole === 'admin' ? 5 : 4}" class="text-center py-12 text-secondary"><i class="fas fa-receipt text-4xl mb-3 block"></i>No transactions found</td></tr>`;
+            } else {
+                txns.forEach(txn => {
+                    html += `
+                        <tr class="table-row border-b border-border hover:bg-opacity-50">
+                            <td class="px-6 py-4 text-sm font-medium text-primary">${dayjs(txn.date).format('MMM DD, YYYY')}</td>
+                            <td class="px-6 py-4 text-sm font-semibold text-primary">${txn.description}</td>
+                            <td class="px-6 py-4 text-sm">
+                                <span class="badge px-3 py-1 rounded-full text-xs font-semibold">
+                                    ${txn.category}
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 text-right text-sm font-bold ${txn.amount > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">
+                                ${txn.amount > 0 ? `+$${txn.amount.toFixed(2)}` : `-$${Math.abs(txn.amount).toFixed(2)}`}
+                            </td>
+                            ${currentRole === 'admin' ? `<td class="px-6 py-4 text-center"><button onclick="deleteTransaction(${txn.id})" class="text-red-400 hover:text-red-600 transition-all duration-200 transform hover:scale-110"><i class="fas fa-trash-alt"></i></button></td>` : ''}
+                        </tr>
+                    `;
+                });
+            }
+            
+            html += noHeader ? '</tbody></table></div>' : '</tbody></table></div>';
+            return html;
+        }
+        
+        // Compute totals
+        function computeTotals() {
+            const totalIncome = transactions.filter(t => t.amount > 0).reduce((sum, t) => sum + t.amount, 0);
+            const totalExpenses = transactions.filter(t => t.amount < 0).reduce((sum, t) => sum + Math.abs(t.amount), 0);
+            const balance = totalIncome - totalExpenses;
+            document.getElementById('totalBalance').innerHTML = `$${balance.toFixed(2)}`;
+            document.getElementById('totalIncome').innerHTML = `$${totalIncome.toFixed(2)}`;
+            document.getElementById('totalExpenses').innerHTML = `$${totalExpenses.toFixed(2)}`;
+        }
+        
+        function getCategorySpending() {
+            const filtered = applyAllFilters(transactions);
+            const expenseMap = new Map();
+            filtered.filter(t => t.amount < 0).forEach(t => {
+                const cat = t.category;
+                const spent = Math.abs(t.amount);
+                expenseMap.set(cat, (expenseMap.get(cat) || 0) + spent);
+            });
+            return Array.from(expenseMap.entries()).map(([name, value]) => ({ name, value })).sort((a,b)=>b.value - a.value);
+        }
+        
+        function getBalanceTrend() {
+            const filtered = applyAllFilters(transactions);
+            const last7 = [];
+            for (let i = 6; i >= 0; i--) {
+                last7.push(dayjs().subtract(i, 'day').format('YYYY-MM-DD'));
+            }
+            const dailyNet = new Map();
+            filtered.forEach(t => {
+                const d = t.date;
+                dailyNet.set(d, (dailyNet.get(d) || 0) + t.amount);
+            });
+            let cumulative = 0;
+            const trend = [];
+            for (let dt of last7) {
+                cumulative += dailyNet.get(dt) || 0;
+                trend.push({ date: dt.slice(5), netChange: cumulative });
+            }
+            return trend;
+        }
+        
+        function updateInsights() {
+            const filtered = applyAllFilters(transactions);
+            const currentMonth = dayjs().format('YYYY-MM');
+            const prevMonth = dayjs().subtract(1, 'month').format('YYYY-MM');
+            const currentExpenses = filtered.filter(t => t.amount < 0 && t.date.startsWith(currentMonth)).reduce((s, t) => s + Math.abs(t.amount), 0);
+            const prevExpenses = filtered.filter(t => t.amount < 0 && t.date.startsWith(prevMonth)).reduce((s, t) => s + Math.abs(t.amount), 0);
+            const spendingByCat = getCategorySpending();
+            const highestCategory = spendingByCat.length > 0 ? spendingByCat[0].name : 'None';
+            const highestAmount = spendingByCat.length > 0 ? spendingByCat[0].value : 0;
+            const monthlyDiff = currentExpenses - prevExpenses;
+            const monthlyPercent = prevExpenses === 0 ? (currentExpenses > 0 ? 100 : 0) : ((monthlyDiff / prevExpenses) * 100).toFixed(1);
+            
+            document.getElementById('insightsContainer').innerHTML = `
+                <div class="bg-card rounded-2xl p-5 card-hover border border-border shadow-lg animate-scaleIn">
+                    <div class="flex items-center gap-3 mb-3">
+                        <div class="gradient-bg p-2 rounded-xl">
+                            <i class="fas fa-crown text-white"></i>
+                        </div>
+                        <span class="font-bold text-primary">Highest Spending</span>
+                    </div>
+                    <p class="text-2xl font-bold gradient-text">${highestCategory}</p>
+                    <p class="text-sm text-secondary mt-1">$${highestAmount.toFixed(2)} total spent</p>
+                </div>
+                <div class="bg-card rounded-2xl p-5 card-hover border border-border shadow-lg animate-scaleIn" style="animation-delay: 0.1s">
+                    <div class="flex items-center gap-3 mb-3">
+                        <div class="bg-emerald-500 p-2 rounded-xl">
+                            <i class="fas fa-chart-line text-white"></i>
+                        </div>
+                        <span class="font-bold text-primary">Monthly Comparison</span>
+                    </div>
+                    <p class="text-2xl font-bold ${monthlyDiff > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}">
+                        ${monthlyDiff > 0 ? '↑' : '↓'} $${Math.abs(monthlyDiff).toFixed(2)}
+                    </p>
+                    <p class="text-sm text-secondary mt-1">${Math.abs(monthlyPercent)}% vs last month</p>
+                </div>
+                <div class="bg-card rounded-2xl p-5 card-hover border border-border shadow-lg animate-scaleIn" style="animation-delay: 0.2s">
+                    <div class="flex items-center gap-3 mb-3">
+                        <div class="bg-purple-500 p-2 rounded-xl">
+                            <i class="fas fa-wallet text-white"></i>
+                        </div>
+                        <span class="font-bold text-primary">This Month's Spend</span>
+                    </div>
+                    <p class="text-2xl font-bold text-purple-600 dark:text-purple-400">$${currentExpenses.toFixed(2)}</p>
+                    <p class="text-sm text-secondary mt-1">vs $${prevExpenses.toFixed(2)} last month</p>
+                </div>
+            `;
+        }
+        
+        function updateCharts() {
+            const trendData = getBalanceTrend();
+            const spendingData = getCategorySpending();
+            const isDark = document.body.classList.contains('dark-mode');
+            const textColor = isDark ? '#f1f5f9' : '#111827';
+            const gridColor = isDark ? '#334155' : '#e5e7eb';
+            
+            if (trendChart) trendChart.destroy();
+            const ctx1 = document.getElementById('trendChart').getContext('2d');
+            trendChart = new Chart(ctx1, {
+                type: 'line',
+                data: {
+                    labels: trendData.map(d => d.date),
+                    datasets: [{
+                        label: 'Net Balance ($)',
+                        data: trendData.map(d => d.netChange),
+                        borderColor: '#667eea',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        borderWidth: 3,
+                        tension: 0.4,
+                        fill: true,
+                        pointBackgroundColor: '#764ba2',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2,
+                        pointRadius: 4,
+                        pointHoverRadius: 6
+                    }]
+                },
+                options: { 
+                    responsive: true, 
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: { labels: { color: textColor } }
+                    },
+                    scales: {
+                        x: { ticks: { color: textColor }, grid: { color: gridColor } },
+                        y: { ticks: { color: textColor }, grid: { color: gridColor } }
+                    }
+                }
+            });
+            
+            if (pieChart) pieChart.destroy();
+            const ctx2 = document.getElementById('pieChart').getContext('2d');
+            pieChart = new Chart(ctx2, {
+                type: 'doughnut',
+                data: {
+                    labels: spendingData.map(d => d.name),
+                    datasets: [{
+                        data: spendingData.map(d => d.value),
+                        backgroundColor: ['#667eea', '#f093fb', '#4facfe', '#43e97b', '#fa709a', '#fee140', '#30cfd0'],
+                        borderWidth: 0,
+                        hoverOffset: 10
+                    }]
+                },
+                options: { 
+                    responsive: true, 
+                    maintainAspectRatio: true, 
+                    plugins: { 
+                        legend: { position: 'bottom', labels: { color: textColor, padding: 15, usePointStyle: true } }
+                    },
+                    cutout: '60%'
+                }
+            });
+        }
+        
+        function refreshAll() {
+            computeTotals();
+            updateInsights();
+            updateCharts();
+            renderGroupedTransactions();
+        }
+        
+        // Role management
+        function setRole(role) {
+            currentRole = role;
+            const viewerBtn = document.getElementById('viewerBtn');
+            const adminBtn = document.getElementById('adminBtn');
+            const addBtn = document.getElementById('addTransactionBtn');
+            
+            if (role === 'admin') {
+                viewerBtn.classList.remove('bg-white', 'shadow', 'text-emerald-700');
+                viewerBtn.classList.add('text-gray-500');
+                adminBtn.classList.add('gradient-bg', 'text-white', 'shadow-lg');
+                adminBtn.classList.remove('text-gray-500');
+                addBtn.classList.remove('hidden');
+                addBtn.classList.add('inline-flex', 'btn-pulse');
+                document.getElementById('roleMessage').innerHTML = '<i class="fas fa-user-shield mr-1"></i> Admin: you can add/delete transactions';
+            } else {
+                adminBtn.classList.remove('gradient-bg', 'text-white', 'shadow-lg');
+                adminBtn.classList.add('text-gray-500');
+                viewerBtn.classList.add('bg-white', 'shadow', 'text-emerald-700');
+                viewerBtn.classList.remove('text-gray-500');
+                addBtn.classList.add('hidden');
+                addBtn.classList.remove('inline-flex', 'btn-pulse');
+                document.getElementById('roleMessage').innerHTML = '<i class="fas fa-eye mr-1"></i> Viewer: read-only mode';
+            }
+            renderGroupedTransactions();
+        }
+        
+        function setFilter(filter) {
+            currentFilter = filter;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                if (btn.dataset.filter === filter) {
+                    btn.classList.add('gradient-bg', 'text-white', 'shadow-md');
+                    btn.classList.remove('bg-gray-100', 'text-gray-700');
+                } else {
+                    btn.classList.add('bg-gray-100', 'text-gray-700');
+                    btn.classList.remove('gradient-bg', 'text-white', 'shadow-md');
+                }
+            });
+            renderGroupedTransactions();
+            updateInsights();
+            updateCharts();
+        }
+        
+        function sortBy(key) {
+            if (currentSort.key === key) {
+                currentSort.direction = currentSort.direction === 'desc' ? 'asc' : 'desc';
+            } else {
+                currentSort.key = key;
+                currentSort.direction = 'desc';
+            }
+            renderGroupedTransactions();
+        }
+        
+        // Admin functions
+        function openAddModal() {
+            if (currentRole !== 'admin') return;
+            document.getElementById('txnDate').value = dayjs().format('YYYY-MM-DD');
+            document.getElementById('addModal').classList.remove('hidden');
+            document.getElementById('addModal').classList.add('flex');
+        }
+        
+        function closeAddModal() {
+            document.getElementById('addModal').classList.add('hidden');
+            document.getElementById('addModal').classList.remove('flex');
+        }
+        
+        function addTransaction(e) {
+            e.preventDefault();
+            if (currentRole !== 'admin') return;
+            
+            const desc = document.getElementById('txnDesc').value;
+            const amount = parseFloat(document.getElementById('txnAmount').value);
+            const category = document.getElementById('txnCategory').value;
+            const type = document.getElementById('txnType').value;
+            const date = document.getElementById('txnDate').value;
+            
+            if (!desc || isNaN(amount) || amount <= 0) return;
+            
+            const finalAmount = type === 'expense' ? -amount : amount;
+            const newTxn = {
+                id: Date.now(),
+                description: desc,
+                amount: finalAmount,
+                category: category,
+                type: type,
+                date: date
+            };
+            transactions.unshift(newTxn);
+            refreshAll();
+            closeAddModal();
+            document.getElementById('addTransactionForm').reset();
+        }
+        
+        function deleteTransaction(id) {
+            if (currentRole !== 'admin') return;
+            if (confirm('Delete this transaction?')) {
+                transactions = transactions.filter(t => t.id !== id);
+                refreshAll();
+            }
+        }
+        
+        // Event listeners
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            currentSearch = e.target.value;
+            renderGroupedTransactions();
+            updateInsights();
+            updateCharts();
+        });
+        
+        // Initialize
+        transactions = generateMockTransactions();
+        refreshAll();
+        setRole('viewer');
+        setFilter('all');
+        setGroupBy('none');
+        applyAdvancedFilters();
+    </script>
+</body>
+</html>
